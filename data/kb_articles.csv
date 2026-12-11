@@ -1,0 +1,11 @@
+title,keywords,content
+Resetting your password,password reset forgot login email,"Use 'Forgot password' on the login page. The reset email can take up to 10 minutes; check spam. If it never arrives, support can trigger a manual reset after verifying the account owner."
+Two-factor authentication,2fa authenticator codes login security,"2FA codes depend on your phone clock. If codes are rejected, sync the clock in your authenticator app. Workspace admins can reset 2FA for a user from Settings > Members."
+Exporting data,export csv download data report,"Go to Reports > Export, pick a date range and choose CSV. Exports over 100k rows are emailed as a download link."
+Inviting teammates and roles,invite teammate user admin roles members,"Admins can invite people from Settings > Members > Invite. Roles: Member, Admin, Owner. Only Owners can change billing."
+API rate limits,api rate limit 429 throttling,"Starter: 60 requests/minute. Business: 600/minute. On HTTP 429, wait for the Retry-After header value and retry with exponential backoff."
+Slack integration,slack notifications integration,Connect Slack in Settings > Integrations > Slack and choose a channel for notifications.
+Billing and refunds,billing refund charge invoice double charge,Duplicate charges are refunded in full within 5-7 business days once confirmed by billing. Other refunds follow the terms of the customer's contract and need approval from the billing team.
+Service status and outages,outage downtime status incident,Live status is at status.example.com. After major incidents we publish a post-mortem within 5 business days. SLA credits apply to Business and Enterprise plans.
+Data recovery,data missing restore backup history,We keep point-in-time backups for 30 days. Support can restore project history; the customer should share the affected project names and the time they last saw the data.
+Cancelling a subscription,cancel cancellation subscription,Owners can cancel from Settings > Billing. Cancellation takes effect at the end of the current term.

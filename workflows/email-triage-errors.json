@@ -1,0 +1,54 @@
+{
+  "name": "Email triage: error alerts",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "00ab1f1b-87ca-5031-9c1f-ca0ea8695bc6",
+      "name": "On workflow error"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#alerts"
+        },
+        "text": "=:warning: *{{ $json.workflow.name }}* failed at *{{ $json.execution.lastNodeExecuted }}*\n>{{ $json.execution.error.message }}\n<{{ $json.execution.url }}|Open the execution>",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        260,
+        0
+      ],
+      "id": "04a25137-7d26-5fd5-b400-8aee008cd61a",
+      "name": "Alert on Slack"
+    }
+  ],
+  "connections": {
+    "On workflow error": {
+      "main": [
+        [
+          {
+            "node": "Alert on Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

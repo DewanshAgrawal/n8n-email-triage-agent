@@ -1,0 +1,44 @@
+PASS  test-01      support    approved -> Approve reply in Slack, Log decision, Send reply
+PASS  test-01      support    rejected -> Approve reply in Slack, Flag for manual reply, Log decision
+PASS  test-02      support    approved -> Approve reply in Slack, Log decision, Send reply
+PASS  test-02      support    rejected -> Approve reply in Slack, Flag for manual reply, Log decision
+PASS  test-03      support    approved -> Approve reply in Slack, Log decision, Send reply
+PASS  test-03      support    rejected -> Approve reply in Slack, Flag for manual reply, Log decision
+PASS  test-04      support    approved -> Approve reply in Slack, Log decision, Send reply
+PASS  test-04      support    rejected -> Approve reply in Slack, Flag for manual reply, Log decision
+PASS  test-05      support    approved -> Approve reply in Slack, Log decision, Send reply
+PASS  test-05      support    rejected -> Approve reply in Slack, Flag for manual reply, Log decision
+PASS  test-06      support    approved -> Approve reply in Slack, Log decision, Send reply
+PASS  test-06      support    rejected -> Approve reply in Slack, Flag for manual reply, Log decision
+PASS  test-07      sales_lead -> Add to CRM, Alert sales, Log decision
+PASS  test-08      sales_lead -> Add to CRM, Alert sales, Log decision
+PASS  test-09      sales_lead -> Add to CRM, Alert sales, Log decision
+PASS  test-10      sales_lead -> Add to CRM, Alert sales, Log decision
+PASS  test-11      sales_lead -> Add to CRM, Alert sales, Log decision
+PASS  test-12      sales_lead -> Add to CRM, Alert sales, Log decision
+PASS  test-13      invoice    -> Alert finance, Log decision, Mark important
+PASS  test-14      invoice    -> Alert finance, Log decision, Mark important
+PASS  test-15      invoice    -> Alert finance, Log decision, Mark important
+PASS  test-16      invoice    -> Alert finance, Log decision, Mark important
+PASS  test-17      invoice    -> Alert finance, Log decision, Mark important
+PASS  test-18      invoice    -> Alert finance, Log decision, Mark important
+PASS  test-19      complaint  approved -> Approve reply in Slack, Escalate complaint, Log decision, Send reply
+PASS  test-19      complaint  rejected -> Approve reply in Slack, Escalate complaint, Flag for manual reply, Log decision
+PASS  test-20      complaint  approved -> Approve reply in Slack, Escalate complaint, Log decision, Send reply
+PASS  test-20      complaint  rejected -> Approve reply in Slack, Escalate complaint, Flag for manual reply, Log decision
+PASS  test-21      complaint  approved -> Approve reply in Slack, Escalate complaint, Log decision, Send reply
+PASS  test-21      complaint  rejected -> Approve reply in Slack, Escalate complaint, Flag for manual reply, Log decision
+PASS  test-22      complaint  approved -> Approve reply in Slack, Escalate complaint, Log decision, Send reply
+PASS  test-22      complaint  rejected -> Approve reply in Slack, Escalate complaint, Flag for manual reply, Log decision
+PASS  test-23      complaint  approved -> Approve reply in Slack, Escalate complaint, Log decision, Send reply
+PASS  test-23      complaint  rejected -> Approve reply in Slack, Escalate complaint, Flag for manual reply, Log decision
+PASS  test-24      complaint  approved -> Approve reply in Slack, Escalate complaint, Log decision, Send reply
+PASS  test-24      complaint  rejected -> Approve reply in Slack, Escalate complaint, Flag for manual reply, Log decision
+PASS  test-25      spam       -> Log decision, Move to spam
+PASS  test-26      spam       -> Log decision, Move to spam
+PASS  test-27      spam       -> Log decision, Move to spam
+PASS  test-28      spam       -> Log decision, Move to spam
+PASS  test-29      spam       -> Log decision, Move to spam
+PASS  test-30      spam       -> Log decision, Move to spam
+PASS  test-unclear other      -> Ask a human, Log decision
+43/43 routing cases passed

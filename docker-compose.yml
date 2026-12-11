@@ -1,0 +1,24 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: email-triage-n8n
+    restart: unless-stopped
+    ports:
+      # Host port 8678: on Windows, 5678 often falls inside a range Hyper-V reserves
+      # (check with: netsh interface ipv4 show excludedportrange protocol=tcp).
+      - "8678:5678"
+    environment:
+      # Must match the host port, or Google OAuth callbacks point at the wrong URL.
+      - N8N_EDITOR_BASE_URL=http://localhost:8678/
+      - WEBHOOK_URL=http://localhost:8678/
+      - GENERIC_TIMEZONE=${TIMEZONE:-Asia/Dubai}
+      - TZ=${TIMEZONE:-Asia/Dubai}
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_RUNNERS_ENABLED=true
+    volumes:
+      # Workflows and credentials live here, so `docker rm` does not lose them.
+      - triage_n8n_data:/home/node/.n8n
+
+volumes:
+  triage_n8n_data:
+    name: triage_n8n_data

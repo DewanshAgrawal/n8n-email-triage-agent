@@ -1,0 +1,31 @@
+email_id,from_name,from_email,subject,body,expected_category
+test-01,Priya Nair,priya.nair@example.com,Can't reset my password,"Hi, I clicked 'forgot password' three times but the reset email never arrives. My username is priya.n. Can you help? Thanks, Priya",support
+test-02,Tom Becker,tom.becker@example.com,How do I export my data to CSV?,"Hello, our finance team needs last quarter's usage as a CSV. Where is the export option in the dashboard? Regards, Tom",support
+test-03,Aisha Rahman,aisha@example.com,2FA codes not working,Since this morning my authenticator codes are rejected when I log in. Time on my phone is correct. Please advise.,support
+test-04,Luis Ortega,l.ortega@example.com,Adding a teammate,Quick one: how do I invite a colleague to our workspace and give them admin rights?,support
+test-05,Mei Chen,mei.chen@example.com,API rate limit question,We're getting HTTP 429 from the API when syncing. What are the limits on the Starter plan and how should we back off?,support
+test-06,Omar Haddad,omar.h@example.com,Integration with Slack,Is there a way to get Northwind notifications in our Slack channel? I couldn't find it in settings.,support
+test-07,Sarah Kim,sarah.kim@example.com,Pricing for 200 seats,"Hi, I'm Head of Ops at Brightline Logistics. We're evaluating tools for about 200 users and would like pricing for the Enterprise plan and a demo next week.",sales_lead
+test-08,Daniel Moore,dmoore@example.com,Demo request,"Hello, we're a 40-person agency (Moore & Partners) looking to replace our current tool by Q1. Could we book a 30-minute demo?",sales_lead
+test-09,Fatima Al Zaabi,fatima.z@example.com,Upgrading our account,We're on the Starter plan with 10 seats and want to add 60 more for our Dubai office. What would that cost per year?,sales_lead
+test-10,Jonas Weber,jonas@example.com,Partnership enquiry,I run a consultancy that implements SaaS for mid-size firms in DACH. Interested in a reseller partnership. Who should I talk to?,sales_lead
+test-11,Grace Liu,grace.liu@example.com,Do you offer a nonprofit discount?,"We're a nonprofit with 25 staff, keen to buy annual licences if there's a discount. Budget approved for January.",sales_lead
+test-12,Ravi Patel,ravi.patel@example.com,Security questionnaire before purchase,Our procurement needs your SOC 2 report and a completed security questionnaire before we sign for 120 seats.,sales_lead
+test-13,Accounts Payable,ap@example.com,Invoice INV-20431 attached,"Please find attached invoice INV-20431 for November cloud hosting, due 30 December. Bank details are on the invoice.",invoice
+test-14,Helen Brooks,helen.brooks@example.com,PO number for your invoice,Our finance system rejected your invoice because it has no PO number. Please reissue with PO-77812.,invoice
+test-15,Billing Team,billing@example.com,Payment received - receipt,"This confirms we received your payment of USD 4,200 on 9 December. Receipt attached.",invoice
+test-16,Marco Rossi,marco.rossi@example.com,VAT number on invoice,Could you add our VAT number IT01234567890 to the December invoice and resend it?,invoice
+test-17,Kenji Tanaka,kenji@example.com,Overdue invoice reminder,Friendly reminder that invoice 5512 for consulting services is 15 days overdue. Please confirm the payment date.,invoice
+test-18,Laura Smith,laura.smith@example.com,Change of billing address,"Please update our billing address for future invoices to 12 Harbour Road, Dubai Marina.",invoice
+test-19,Michael Grant,m.grant@example.com,Third outage this month - unacceptable,This is the third outage this month and our team lost half a day again. If this continues we will cancel our contract.,complaint
+test-20,Nadia Petrova,nadia.p@example.com,"Charged twice, want a refund",You charged my card twice for the December renewal. I want one charge refunded immediately.,complaint
+test-21,Chris Evans,chris.evans@example.com,Still waiting for support,I opened a ticket 6 days ago and nobody has replied. This is really poor service for what we pay.,complaint
+test-22,Yusuf Ali,yusuf.ali@example.com,Data missing after update,"After yesterday's update half of our project history is gone. This is a serious problem, please fix it today.",complaint
+test-23,Emma Wilson,emma.w@example.com,Rude support agent,The agent I spoke to on chat was dismissive and closed the conversation on me. I expect an apology.,complaint
+test-24,Pedro Santos,pedro.santos@example.com,Cancel and refund,The product doesn't do what your sales rep promised. I want to cancel and get a refund for this year.,complaint
+test-25,Growth Hacks Weekly,news@example.com,10x your SEO in 7 days!!!,"Exclusive offer: get 10,000 backlinks for just $99. Click here before midnight.",spam
+test-26,IT Security Team,security-alert@example.com,Urgent: verify your mailbox,Your mailbox will be suspended. Verify your password at the link below within 24 hours.,spam
+test-27,Lucky Draw,winner@example.com,You have won an iPhone,Congratulations! Claim your prize by sending your bank details.,spam
+test-28,Invoice Portal,no-reply@example.com,Unpaid invoice - download now,You have an unpaid invoice. Download the attached .zip file to view it and enable macros.,spam
+test-29,Webinar Bot,events@example.com,Last chance: free AI webinar,"Join 5,000 marketers at our free webinar on AI growth hacks. Register now!",spam
+test-30,Crypto Desk,crypto@example.com,Guaranteed 40% monthly returns,Invest in our new token today and earn guaranteed 40% per month. Limited spots.,spam

@@ -1,0 +1,925 @@
+{
+  "name": "Email triage agent",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 📬 Email triage agent\nThe agent must answer in a fixed JSON shape (Structured Output Parser), so the **Switch branches directly on `output.category`**. No Code node in the routing.\n\nSupport and complaint replies wait for a human to approve them in Slack.",
+        "height": 150,
+        "width": 560,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -300
+      ],
+      "id": "e2edb0c0-3b52-5089-a681-1e1b6dea862a",
+      "name": "About"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "readStatus": "unread"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -560,
+        0
+      ],
+      "id": "ccb0f55d-e52c-5189-8b49-9cf9b5363127",
+      "name": "New email"
+    },
+    {
+      "parameters": {
+        "source": "dataTable",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "type": "n8n-nodes-base.evaluationTrigger",
+      "typeVersion": 4.7,
+      "position": [
+        -560,
+        200
+      ],
+      "id": "12901c30-ae55-5c5e-934b-12280b061e82",
+      "name": "Eval dataset row"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "89f09027-55ef-5cd1-bd2d-c38b831d7341",
+              "name": "email_id",
+              "value": "={{ $json.id || $json.email_id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "567ca17c-befd-5143-85ce-c488e836bb3f",
+              "name": "from_email",
+              "value": "={{ $json.from?.value?.[0]?.address || $json.from_email }}",
+              "type": "string"
+            },
+            {
+              "id": "4f297ca6-a317-5412-b696-6d35dbfbc8d3",
+              "name": "from_name",
+              "value": "={{ $json.from?.value?.[0]?.name || $json.from_name || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "31a5fbfd-9cd4-5583-a225-d931f57ebf07",
+              "name": "subject",
+              "value": "={{ $json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "9f99d9fc-6472-5461-8a67-9aa9113af45e",
+              "name": "body",
+              "value": "={{ ($json.text || $json.body || '').slice(0, 4000) }}",
+              "type": "string"
+            },
+            {
+              "id": "b805631a-521c-579b-a796-aff37deec943",
+              "name": "expected_category",
+              "value": "={{ $json.expected_category || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -320,
+        100
+      ],
+      "id": "7e85f71e-212b-5559-8adb-46fe1b45e24b",
+      "name": "Normalize email"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=From: {{ $('Normalize email').item.json.from_name }} <{{ $('Normalize email').item.json.from_email }}>\nSubject: {{ $('Normalize email').item.json.subject }}\n\n{{ $('Normalize email').item.json.body }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are the inbox triage agent for Northwind Cloud, a small B2B SaaS company.\nFor every incoming email you decide ONE category and fill in the structured output.\n\nBefore deciding:\n- Call sender_history to see if this sender wrote before (a repeat complaint is more urgent; an existing customer asking about pricing for more seats is a sales_lead).\n- For support and complaint emails, call knowledge_base with one or two keywords and ground the draft_reply in what it returns. Never promise refunds, discounts or dates that the knowledge base does not support. If it has no answer, say a specialist will follow up within one business day.\n\nRules:\n- Phishing, cold marketing and newsletters are spam, even if they mention invoices.\n- An unhappy customer asking for a refund is a complaint, not an invoice.\n- Write draft replies in a warm, concise, professional tone, signed \"Northwind Cloud Support\".\n- Leave draft_reply empty for sales_lead, invoice and spam.",
+          "maxIterations": 6
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -60,
+        100
+      ],
+      "id": "39164592-d8a2-5e1f-a10d-a68a2fdacec3",
+      "name": "Triage agent",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "model": "google/gemini-2.5-flash",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        340
+      ],
+      "id": "ceafb26a-45a6-56ed-a7a7-a2889fe553da",
+      "name": "Model (OpenRouter)"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"category\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"support\",\n        \"complaint\",\n        \"sales_lead\",\n        \"invoice\",\n        \"spam\"\n      ],\n      \"description\": \"support = question or problem using the product; sales_lead = wants to buy, pricing, demo, partnership; invoice = bill, payment, receipt, PO; complaint = angry or unhappy, refund demand, threat to leave; spam = marketing, phishing, irrelevant\"\n    },\n    \"urgency\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"low\",\n        \"medium\",\n        \"high\"\n      ]\n    },\n    \"summary\": {\n      \"type\": \"string\",\n      \"description\": \"One sentence: who wants what\"\n    },\n    \"customer_name\": {\n      \"type\": \"string\"\n    },\n    \"company\": {\n      \"type\": \"string\",\n      \"description\": \"Company name, or empty if unknown\"\n    },\n    \"lead_score\": {\n      \"type\": \"integer\",\n      \"minimum\": 0,\n      \"maximum\": 100,\n      \"description\": \"Buying intent 0-100. 0 unless category is sales_lead\"\n    },\n    \"draft_reply\": {\n      \"type\": \"string\",\n      \"description\": \"A ready-to-send reply for support and complaint emails, grounded in the knowledge base. Empty for other categories\"\n    },\n    \"reasoning\": {\n      \"type\": \"string\",\n      \"description\": \"One short sentence on why this category\"\n    }\n  },\n  \"required\": [\n    \"category\",\n    \"urgency\",\n    \"summary\",\n    \"customer_name\",\n    \"company\",\n    \"lead_score\",\n    \"draft_reply\",\n    \"reasoning\"\n  ],\n  \"additionalProperties\": false\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        280,
+        340
+      ],
+      "id": "06ff8b45-3a26-5b58-bf3c-9b0fe016b661",
+      "name": "Triage output schema"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Earlier emails from this same sender: their past categories and summaries.",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "triage_log"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "from_email",
+              "keyValue": "={{ $('Normalize email').item.json.from_email }}"
+            }
+          ]
+        },
+        "limit": 5
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        -40,
+        340
+      ],
+      "id": "c3acbd21-d479-5fa7-8118-f87674f6871b",
+      "name": "sender_history"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Search Northwind Cloud help articles by keyword (e.g. 'password', 'billing', 'export'). Returns matching articles.",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "kb_articles"
+        },
+        "matchType": "anyCondition",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "keywords",
+              "condition": "ilike",
+              "keyValue": "={{ $fromAI('keyword', 'One keyword to search for, lowercase', 'string') }}"
+            },
+            {
+              "keyName": "title",
+              "condition": "ilike",
+              "keyValue": "={{ $fromAI('keyword', 'One keyword to search for, lowercase', 'string') }}"
+            }
+          ]
+        },
+        "limit": 3
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        120,
+        340
+      ],
+      "id": "8ac8d952-e41e-5b5b-8265-5d57bb097319",
+      "name": "knowledge_base"
+    },
+    {
+      "parameters": {
+        "operation": "checkIfEvaluating"
+      },
+      "type": "n8n-nodes-base.evaluation",
+      "typeVersion": 4.8,
+      "position": [
+        260,
+        100
+      ],
+      "id": "1bd7a3da-8440-52b2-820b-b2d65ea30cd6",
+      "name": "Running an eval?"
+    },
+    {
+      "parameters": {
+        "operation": "setMetrics",
+        "metric": "categorization",
+        "expectedAnswer": "={{ $('Normalize email').item.json.expected_category }}",
+        "actualAnswer": "={{ $('Triage agent').item.json.output.category }}"
+      },
+      "type": "n8n-nodes-base.evaluation",
+      "typeVersion": 4.8,
+      "position": [
+        520,
+        -200
+      ],
+      "id": "032e2cc7-f740-5b77-8311-b26a81470faf",
+      "name": "Score category"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "triage_log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "from_email": "={{ $('Normalize email').item.json.from_email }}",
+            "subject": "={{ $('Normalize email').item.json.subject }}",
+            "category": "={{ $('Triage agent').item.json.output.category }}",
+            "urgency": "={{ $('Triage agent').item.json.output.urgency }}",
+            "summary": "={{ $('Triage agent').item.json.output.summary }}",
+            "reasoning": "={{ $('Triage agent').item.json.output.reasoning }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        560
+      ],
+      "id": "59d54b58-3df6-5ec3-a816-fc46e8c6be93",
+      "name": "Log decision"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9cf44262-5447-5fe7-bd70-49eee879ac5e",
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "support",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "support"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fa088a0d-d890-5f24-b653-b179defbd779",
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "complaint",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "complaint"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "828b97bf-4306-59fa-8b6f-e4a12b1b028f",
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "sales_lead",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "sales_lead"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "202ddc3c-6f77-5ebb-a751-d528ec3bc822",
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "invoice",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "invoice"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c0c31434-16fc-5c15-8f79-b70b29c23432",
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "spam",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "spam"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "unclear"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        520,
+        100
+      ],
+      "id": "8270774d-3ddf-57ca-ab82-7fb88a6c016c",
+      "name": "Route by category"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#escalations"
+        },
+        "text": "=:rotating_light: *Complaint* ({{ $('Triage agent').item.json.output.urgency }} urgency) from {{ $('Normalize email').item.json.from_name }} <{{ $('Normalize email').item.json.from_email }}>\n>{{ $('Triage agent').item.json.output.summary }}\nA draft reply is waiting for approval in #support-approvals.",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        820,
+        0
+      ],
+      "id": "0bfd3dc0-a9dd-5314-91d1-82aee66ce53b",
+      "name": "Escalate complaint"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#support-approvals"
+        },
+        "message": "=*{{ $('Triage agent').item.json.output.category }}* from {{ $('Normalize email').item.json.from_name }} <{{ $('Normalize email').item.json.from_email }}>\n*Subject:* {{ $('Normalize email').item.json.subject }}\n*Summary:* {{ $('Triage agent').item.json.output.summary }}\n\n*Draft reply:*\n```{{ $('Triage agent').item.json.output.draft_reply }}```",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Send reply",
+            "disapproveLabel": "I'll handle it"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 24,
+              "resumeUnit": "hours"
+            }
+          },
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1080,
+        -140
+      ],
+      "id": "5c056145-0167-5f7e-8942-de7da659d182",
+      "name": "Approve reply in Slack"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e52907f6-d4f9-5d97-8b69-190676e5af4d",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        -140
+      ],
+      "id": "bf36fb0b-3d04-5feb-9de3-2baf834f0d2f",
+      "name": "Approved?"
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Normalize email').item.json.email_id }}",
+        "emailType": "text",
+        "message": "={{ $('Triage agent').item.json.output.draft_reply }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1560,
+        -240
+      ],
+      "id": "b6b4de89-cf66-5b01-bc08-93d45bdaf2d3",
+      "name": "Send reply"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#support-approvals"
+        },
+        "text": "=:raised_hand: Not sent. {{ $('Normalize email').item.json.from_email }} needs a manual reply (subject: {{ $('Normalize email').item.json.subject }}).",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1560,
+        -40
+      ],
+      "id": "834e3fa2-583e-5c81-8e11-0f9af03ff2ab",
+      "name": "Flag for manual reply"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "crm_leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $('Triage agent').item.json.output.customer_name }}",
+            "company": "={{ $('Triage agent').item.json.output.company }}",
+            "email": "={{ $('Normalize email').item.json.from_email }}",
+            "lead_score": "={{ $('Triage agent').item.json.output.lead_score }}",
+            "summary": "={{ $('Triage agent').item.json.output.summary }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        820,
+        160
+      ],
+      "id": "64a4e675-994f-56e6-a268-6d6cdd1e0186",
+      "name": "Add to CRM"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#sales"
+        },
+        "text": "=:moneybag: New lead, score *{{ $('Triage agent').item.json.output.lead_score }}*/100: {{ $('Triage agent').item.json.output.customer_name }} ({{ $('Triage agent').item.json.output.company || 'company unknown' }}) <{{ $('Normalize email').item.json.from_email }}>\n>{{ $('Triage agent').item.json.output.summary }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1080,
+        160
+      ],
+      "id": "66dfce4a-42f1-5e5d-8625-eaca33e6e162",
+      "name": "Alert sales"
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Normalize email').item.json.email_id }}",
+        "labelIds": [
+          "IMPORTANT"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        820,
+        300
+      ],
+      "id": "22be0849-b31c-5a8a-a394-776f27412559",
+      "name": "Mark important"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#finance"
+        },
+        "text": "=:receipt: Invoice email from {{ $('Normalize email').item.json.from_name }} <{{ $('Normalize email').item.json.from_email }}>\n>{{ $('Triage agent').item.json.output.summary }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1080,
+        300
+      ],
+      "id": "7a6136c8-0b51-5d99-ad81-a72b9f9ea07f",
+      "name": "Alert finance"
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Normalize email').item.json.email_id }}",
+        "labelIds": [
+          "SPAM"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        820,
+        440
+      ],
+      "id": "b2524b33-712f-5c37-a30f-8a1bc9e0c6b3",
+      "name": "Move to spam"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#email-triage"
+        },
+        "text": "=:thinking_face: Couldn't classify an email from {{ $('Normalize email').item.json.from_email }} (subject: {{ $('Normalize email').item.json.subject }}). Please take a look.",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        820,
+        580
+      ],
+      "id": "30be6e0b-da96-5e06-bfd3-4ec922357595",
+      "name": "Ask a human"
+    }
+  ],
+  "connections": {
+    "New email": {
+      "main": [
+        [
+          {
+            "node": "Normalize email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eval dataset row": {
+      "main": [
+        [
+          {
+            "node": "Normalize email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize email": {
+      "main": [
+        [
+          {
+            "node": "Triage agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Model (OpenRouter)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Triage agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage output schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Triage agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "sender_history": {
+      "ai_tool": [
+        [
+          {
+            "node": "Triage agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "knowledge_base": {
+      "ai_tool": [
+        [
+          {
+            "node": "Triage agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage agent": {
+      "main": [
+        [
+          {
+            "node": "Running an eval?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Running an eval?": {
+      "main": [
+        [
+          {
+            "node": "Score category",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route by category",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by category": {
+      "main": [
+        [
+          {
+            "node": "Approve reply in Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Escalate complaint",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add to CRM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark important",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Move to spam",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask a human",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalate complaint": {
+      "main": [
+        [
+          {
+            "node": "Approve reply in Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Send reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Flag for manual reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve reply in Slack": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to CRM": {
+      "main": [
+        [
+          {
+            "node": "Alert sales",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark important": {
+      "main": [
+        [
+          {
+            "node": "Alert finance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
